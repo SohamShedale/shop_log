@@ -23,6 +23,10 @@ ShopLog is a Flutter mobile app for field agents visiting small shops. It should
 
 ## Working rules
 
+- Give each shared operation one owner. Reuse the existing service or handler across features.
+- Route preference reads, writes, updates, and removals through `lib/core/storage/preferences_service.dart`. Feature data sources own their keys, record formats, and business-specific updates.
+- When a feature needs explicit OS permission checks or requests, centralize them in a permission service and call it from that feature.
+
 - Import project libraries using `package:shop_log/...` paths.
 - Define route names in `lib/app/routing/app_route_names.dart` and register their page builders in `app_router.dart`. Navigate through `AppRouter.push(context, AppRouteNames.logVisit)` and return through `AppRouter.pop(context)`. Keep feature pages under `lib/features/visits/presentation/pages/`.
 - Reuse the system light and dark themes, component styles, and tokens in `lib/core/theme/`.

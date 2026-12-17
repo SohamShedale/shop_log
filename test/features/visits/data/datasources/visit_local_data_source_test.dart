@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shop_log/core/storage/preferences_service.dart';
 import 'package:shop_log/features/visits/data/datasources/visit_local_data_source.dart';
 import 'package:shop_log/features/visits/data/models/visit_record.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
@@ -16,7 +17,7 @@ void main() {
 
   setUp(() {
     preferences = _MockPreferences();
-    source = VisitLocalDataSource(preferences);
+    source = VisitLocalDataSource(PreferencesService(preferences));
   });
 
   void store(Map<String, Object?> values) {
