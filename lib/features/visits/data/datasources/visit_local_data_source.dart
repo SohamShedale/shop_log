@@ -8,6 +8,9 @@ final class VisitLocalDataSource {
   VisitLocalDataSource(this._preferences);
 
   static const storageKey = 'shoplog.visits';
+  // All instances in this isolate update the same preference key.
+  static Future<void> _pendingWrites = Future<void>.value();
+
   final PreferencesService _preferences;
 
   Future<List<Visit>> readVisits() async {
@@ -19,5 +22,24 @@ final class VisitLocalDataSource {
       throw const FormatException('Expected a JSON list of visits.');
     }
     return records.map(VisitRecord.fromJson).toList();
+  }
+
+  Future<void> saveVisit(Visit visit) {
+    final write = _pendingWrites.then((_) => _upsertVisit(visit));
+    // Report errors to this caller while allowing the next save to proceed.
+    _pendingWrites = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _upsertVisit(Visit visit) async {
+    final visits = await readVisits();
+    final index = visits.indexWhere((existing) => existing.id == visit.id);
+    if (index < 0) {
+      visits.add(visit);
+    } else {
+      visits[index] = visit;
+    }
+    final records = visits.map(VisitRecord.toJson).toList();
+    await _preferences.writeString(storageKey, jsonEncode(records));
   }
 }

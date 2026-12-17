@@ -81,6 +81,8 @@ SharedPreferences stores small key/value data and is sufficient for this project
 
 [VisitLocalDataSource](lib/features/visits/data/datasources/visit_local_data_source.dart) reads the `shoplog.visits` preference through [PreferencesService](lib/core/storage/preferences_service.dart). This service owns the SharedPreferences calls for reading, creating or replacing, and removing a value by key. The visit data source owns the key and record format. Its value is a string containing a JSON array of visit records. An absent key or a stored empty array yields an empty list. A wrong value type, malformed JSON, or invalid record fails the whole read with `FormatException`. Platform read errors propagate to the caller. Reads leave the stored value intact.
 
+`VisitLocalDataSource.saveVisit` queues each read, modification, and write together across data source instances in the app isolate. A new ID appends a visit. An existing ID replaces its record in place. Each caller can await its own write and handle errors. A failed operation leaves later saves eligible to run.
+
 Determine "today" using the device's local calendar. If photo capture is implemented, store the image file in app-managed storage and persist its local path; do not put image bytes into SharedPreferences.
 
 ## Dependency direction
