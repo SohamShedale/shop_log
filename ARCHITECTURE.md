@@ -26,7 +26,7 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 ### Domain
 
 - The immutable [Visit entity](lib/features/visits/domain/entities/visit.dart) holds a stable ID, UTC creation time, shop name, outcome, optional note, and sync status. A new visit defaults to `pending`. Calling `withSyncStatus` returns a copy with the same ID and visit details.
-- Repository contracts (for example, `VisitRepository`).
+- The [VisitRepository contract](lib/features/visits/domain/repositories/visit_repository.dart) exposes local reads and saves, sync by visit ID, and retry of outstanding visits across dates. The log operation returns the saved pending visit so the caller can request sync separately.
 - Use cases such as `GetTodayVisits`, `LogVisit`, and `RetryVisitSync`.
 - Pure business rules, including which visits belong to today's local date.
 
@@ -92,5 +92,5 @@ Presentation depends on domain use cases/contracts. Data implements domain contr
 - **Navigation.** Route constants live in `lib/app/routing/app_route_names.dart`. The adjacent `app_router.dart` maps those names to pages and implements push and pop. Feature code calls these methods with `AppRouteNames` constants so navigator changes stay inside the router. `MaterialApp` starts at `AppRouteNames.today`. The two page shells live in `features/visits/presentation/pages/`.
 - **Theme.** `lib/core/theme/shop_log_theme.dart` assembles the light and dark Material themes. The adjacent `tokens/` directory holds color roles (including sync states), font sizes, typography, radii, and spacing. Shared widget styling lives in `app_component_themes.dart`.
 - **Branding.** The Android and iOS launcher icons derive from `assets/shoplog_icon.png`. Generator settings live in `pubspec.yaml`.
-- **Feature dependencies.** The project declares `flutter_bloc` and `shared_preferences`. The visit repository, BLoC, and sync adapter are planned.
+- **Feature dependencies.** The project declares `flutter_bloc` and `shared_preferences`. The visit repository implementation, BLoC, and sync adapter are planned.
 - **Testing.** The navigation smoke test covers entry, opening the form, and returning. For the planned retry test, simulate a failed send followed by success with `mocktail`, assert the same locally saved visit is retried, and use `bloc_test` to check the resulting state changes.
