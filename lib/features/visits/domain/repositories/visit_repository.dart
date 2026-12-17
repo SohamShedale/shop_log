@@ -1,6 +1,6 @@
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 
-abstract interface class VisitRepository {
+abstract interface class LocalVisitRepository {
   /// Reads all locally saved visits across dates, including unsynced visits.
   /// An empty store yields an empty list. Storage errors propagate to the caller.
   Future<List<Visit>> readVisits();
@@ -12,7 +12,9 @@ abstract interface class VisitRepository {
     required String outcome,
     String? note,
   });
+}
 
+abstract interface class VisitRepository implements LocalVisitRepository {
   /// Attempts delivery of an existing visit using its original ID. Already
   /// synced visits are skipped. A delivery failure leaves the visit retryable.
   Future<void> syncVisit(String visitId);
