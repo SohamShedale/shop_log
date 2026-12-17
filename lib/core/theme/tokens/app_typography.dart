@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_font_sizes.dart';
+import 'package:shop_log/core/theme/tokens/app_font_sizes.dart';
 
 abstract final class AppTypography {
   static TextTheme build(TextTheme base) => base.copyWith(

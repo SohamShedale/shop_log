@@ -87,6 +87,10 @@ presentation -> domain <- data
 
 Presentation depends on domain use cases/contracts. Data implements domain contracts. Domain should remain independent of Flutter widgets, BLoC, SharedPreferences, and transport details. Wire concrete data implementations to use cases/BLoCs in the app composition root.
 
-## Current implementation status
+## Implemented foundation
 
-At the time this document was written, the repository is a Flutter starter app. The architecture above describes the agreed direction and product requirements. Confirm the actual source and `pubspec.yaml` before describing dependencies or features as implemented.
+- **Navigation.** Route constants live in `lib/app/routing/app_route_names.dart`. The adjacent `app_router.dart` maps those names to pages and implements push and pop. Feature code calls these methods with `AppRouteNames` constants so navigator changes stay inside the router. `MaterialApp` starts at `AppRouteNames.today`. The two page shells live in `features/visits/presentation/pages/`.
+- **Theme.** `lib/core/theme/shop_log_theme.dart` assembles the light and dark Material themes. The adjacent `tokens/` directory holds color roles (including sync states), font sizes, typography, radii, and spacing. Shared widget styling lives in `app_component_themes.dart`.
+- **Branding.** The Android and iOS launcher icons derive from `assets/shoplog_icon.png`. Generator settings live in `pubspec.yaml`.
+- **Feature dependencies.** The project declares `flutter_bloc` and `shared_preferences`. The visit repository, BLoC, and sync adapter are planned.
+- **Testing.** The navigation smoke test covers entry, opening the form, and returning. For the planned retry test, simulate a failed send followed by success with `mocktail`, assert the same locally saved visit is retried, and use `bloc_test` to check the resulting state changes.

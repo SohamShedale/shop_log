@@ -1,0 +1,24 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:shop_log/app/routing/app_route_names.dart';
+import 'package:shop_log/features/visits/presentation/pages/log_visit_page.dart';
+import 'package:shop_log/features/visits/presentation/pages/today_visits_page.dart';
+
+abstract final class AppRouter {
+  static final Map<String, WidgetBuilder> routes = Map.unmodifiable({
+    AppRouteNames.today: (BuildContext context) => const TodayVisitsPage(),
+    AppRouteNames.logVisit: (BuildContext context) => const LogVisitPage(),
+  });
+
+  static Future<T?> push<T extends Object?>(
+    BuildContext context,
+    String routeName, {
+    Object? arguments,
+  }) => Navigator.of(context).pushNamed<T>(routeName, arguments: arguments);
+
+  /// Returns whether the current route handled the request to go back.
+  static Future<bool> pop<T extends Object?>(
+    BuildContext context, [
+    T? result,
+  ]) => Navigator.of(context).maybePop<T>(result);
+}
