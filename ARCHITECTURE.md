@@ -25,7 +25,7 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 
 ### Domain
 
-- Visit entity and sync status representation.
+- The immutable [Visit entity](lib/features/visits/domain/entities/visit.dart) holds a stable ID, UTC creation time, shop name, outcome, optional note, and sync status. A new visit defaults to `pending`. Calling `withSyncStatus` returns a copy with the same ID and visit details.
 - Repository contracts (for example, `VisitRepository`).
 - Use cases such as `GetTodayVisits`, `LogVisit`, and `RetryVisitSync`.
 - Pure business rules, including which visits belong to today's local date.
@@ -68,7 +68,7 @@ This is a target layout, not a claim that these files or layers already exist. K
 1. The visit form validates its input and dispatches a BLoC event.
 2. The BLoC calls the `LogVisit` use case, which delegates to `VisitRepository`.
 3. The repository creates a visit with a stable identifier, timestamp, and **pending** sync state, then persists it locally before starting sync.
-4. The sync adapter attempts to send the visit. Success updates the stored state to **synced**; failure keeps it pending/failed and available for retry.
+4. The sync adapter attempts to send the visit. Success updates the stored state to **synced**; failure marks it **failed** and leaves it available for retry.
 5. The visits screen reads the local repository so it can show records regardless of connectivity. A retry action reattempts eligible unsynced visits and emits updated state.
 
 Persist before network work so a failed request cannot erase the agent's entry. Keep sync behavior behind an interface so the stub can later be replaced without changing the UI or domain rules.
