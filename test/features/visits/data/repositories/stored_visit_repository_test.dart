@@ -6,10 +6,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shop_log/core/storage/preferences_service.dart';
 import 'package:shop_log/features/visits/data/datasources/local_visit_sync_stub.dart';
 import 'package:shop_log/features/visits/data/datasources/visit_local_data_source.dart';
+import 'package:shop_log/features/visits/data/datasources/visit_sync_adapter.dart';
 import 'package:shop_log/features/visits/data/repositories/stored_visit_repository.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 
 class _Preferences extends Mock implements SharedPreferencesAsync {}
+
+class _RecordingAdapter implements VisitSyncAdapter {
+  final sent = <String>[];
+  final delivery = Completer<VisitDeliveryResult>();
+
+  @override
+  Future<VisitDeliveryResult> send(Visit visit) {
+    sent.add(visit.id);
+    return delivery.future;
+  }
+}
 
 void main() {
   const key = VisitLocalDataSource.storageKey;
@@ -84,5 +96,46 @@ void main() {
     // A fresh stub would reject the first delivery if the repository resent it.
     await repository().syncVisit(visit.id);
     expect((await repo.readVisits()).single.syncStatus, VisitSyncStatus.synced);
+  });
+
+  test(
+    'overlapping retries share sends for outstanding visits across dates',
+    () async {
+      useStoredPreferences();
+      final store = VisitLocalDataSource(PreferencesService(preferences));
+      final adapter = _RecordingAdapter();
+      final repo = StoredVisitRepository(store, adapter);
+      for (final status in VisitSyncStatus.values) {
+        await store.saveVisit(
+          Visit(
+            id: status.name,
+            shopName: 'Market',
+            outcome: 'Open',
+            createdAt: DateTime.utc(2026, 1, status.index + 1),
+            syncStatus: status,
+          ),
+        );
+      }
+      final batch = repo.retryUnsyncedVisits();
+      expect(repo.retryUnsyncedVisits(), same(batch));
+      final single = repo.syncVisit('failed');
+      adapter.delivery.complete(VisitDeliveryResult.accepted);
+      await Future.wait([batch, single]);
+
+      expect(adapter.sent, unorderedEquals(['pending', 'failed']));
+      expect(
+        (await repo.readVisits()).map((v) => v.syncStatus),
+        everyElement(VisitSyncStatus.synced),
+      );
+    },
+  );
+
+  test('a failed batch read allows a new retry pass', () async {
+    when(() => preferences.getAll(allowList: {key}))
+        .thenThrow(StateError('offline store'));
+    final repo = repository();
+    await expectLater(repo.retryUnsyncedVisits(), throwsStateError);
+    useStoredPreferences();
+    await repo.retryUnsyncedVisits();
   });
 }

@@ -5,11 +5,13 @@ import 'package:shop_log/features/visits/data/datasources/visit_sync_adapter.dar
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 
-final class StoredVisitRepository implements LocalVisitRepository {
+final class StoredVisitRepository implements VisitRepository {
   StoredVisitRepository(this._store, this._adapter);
 
   final VisitLocalDataSource _store;
   final VisitSyncAdapter _adapter;
+  final _activeSyncs = <String, Future<void>>{};
+  Future<void>? _activeRetry;
   final Random _random = Random.secure();
 
   @override
@@ -36,7 +38,29 @@ final class StoredVisitRepository implements LocalVisitRepository {
     return visit;
   }
 
-  Future<void> syncVisit(String visitId) async {
+  @override
+  Future<void> retryUnsyncedVisits() =>
+      _activeRetry ??= _retryOutstanding().whenComplete(() {
+        _activeRetry = null;
+      });
+
+  Future<void> _retryOutstanding() async {
+    final visits = await readVisits();
+    await Future.wait([
+      for (final visit in visits)
+        if (visit.syncStatus != VisitSyncStatus.synced) syncVisit(visit.id),
+    ]);
+  }
+
+  @override
+  Future<void> syncVisit(String visitId) => _activeSyncs.putIfAbsent(
+    visitId,
+    () => _syncVisit(visitId).whenComplete(() {
+      _activeSyncs.remove(visitId);
+    }),
+  );
+
+  Future<void> _syncVisit(String visitId) async {
     final visits = await readVisits();
     final visit = visits.firstWhere(
       (visit) => visit.id == visitId,
