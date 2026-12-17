@@ -1,13 +1,15 @@
 import 'dart:math';
 
 import 'package:shop_log/features/visits/data/datasources/visit_local_data_source.dart';
+import 'package:shop_log/features/visits/data/datasources/visit_sync_adapter.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 
 final class StoredVisitRepository implements LocalVisitRepository {
-  StoredVisitRepository(this._store);
+  StoredVisitRepository(this._store, this._adapter);
 
   final VisitLocalDataSource _store;
+  final VisitSyncAdapter _adapter;
   final Random _random = Random.secure();
 
   @override
@@ -32,5 +34,27 @@ final class StoredVisitRepository implements LocalVisitRepository {
     );
     await _store.saveVisit(visit);
     return visit;
+  }
+
+  Future<void> syncVisit(String visitId) async {
+    final visits = await readVisits();
+    final visit = visits.firstWhere(
+      (visit) => visit.id == visitId,
+      orElse: () => throw StateError('Unknown visit ID: $visitId'),
+    );
+    if (visit.syncStatus == VisitSyncStatus.synced) return;
+
+    final VisitDeliveryResult result;
+    try {
+      result = await _adapter.send(visit);
+    } on Exception {
+      await _store.saveVisit(visit.withSyncStatus(VisitSyncStatus.failed));
+      rethrow;
+    }
+    final status = switch (result) {
+      VisitDeliveryResult.accepted => VisitSyncStatus.synced,
+      VisitDeliveryResult.unavailable => VisitSyncStatus.failed,
+    };
+    await _store.saveVisit(visit.withSyncStatus(status));
   }
 }
