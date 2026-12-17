@@ -79,6 +79,8 @@ SharedPreferences stores small key/value data and is sufficient for this project
 
 [VisitRecord](lib/features/visits/data/models/visit_record.dart) maps a visit to a version 1 JSON object containing `version`, `id`, `createdAt`, `shopName`, `outcome`, `note`, and `syncStatus`. It preserves the original ID and writes the UTC timestamp using Dart’s ISO-8601 representation. The status codes are `pending`, `synced`, and `failed`. A missing or null note represents an omitted note. Invalid records and unsupported versions raise `FormatException`.
 
+[VisitLocalDataSource](lib/features/visits/data/datasources/visit_local_data_source.dart) reads the `shoplog.visits` preference through [PreferencesService](lib/core/storage/preferences_service.dart). This service owns the SharedPreferences calls for reading, creating or replacing, and removing a value by key. The visit data source owns the key and record format. Its value is a string containing a JSON array of visit records. An absent key or a stored empty array yields an empty list. A wrong value type, malformed JSON, or invalid record fails the whole read with `FormatException`. Platform read errors propagate to the caller. Reads leave the stored value intact.
+
 Determine "today" using the device's local calendar. If photo capture is implemented, store the image file in app-managed storage and persist its local path; do not put image bytes into SharedPreferences.
 
 ## Dependency direction
