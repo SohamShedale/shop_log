@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shop_log/app/app_dependencies.dart';
 import 'package:shop_log/app/routing/app_route_names.dart';
 import 'package:shop_log/app/routing/app_router.dart';
 import 'package:shop_log/core/theme/shop_log_theme.dart';
@@ -13,13 +14,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ShopLog',
-      theme: ShopLogTheme.light,
-      darkTheme: ShopLogTheme.dark,
-      themeMode: ThemeMode.system,
-      initialRoute: AppRouteNames.today,
-      routes: AppRouter.routes,
+    return AppDependencies(
+      child: MaterialApp(
+        title: 'ShopLog',
+        theme: ShopLogTheme.light,
+        darkTheme: ShopLogTheme.dark,
+        themeMode: ThemeMode.system,
+        initialRoute: AppRouteNames.today,
+        routes: AppRouter.routes,
+      ),
     );
   }
 }
