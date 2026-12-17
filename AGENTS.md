@@ -11,7 +11,7 @@ ShopLog is a Flutter mobile app for field agents visiting small shops. It should
 - Visits are saved on-device and survive app restarts.
 - Each visit communicates whether it has synced.
 - Sync uses a fake endpoint or local stub; failed attempts remain available for retry.
-- Stretch goals: shop-front photo per visit and a test of sync/retry behavior.
+- Stretch goals: shop-front photo per visit, a test of sync/retry behavior, and a screen recording linked from the README.
 
 ## Agreed technical direction
 
@@ -21,10 +21,13 @@ ShopLog is a Flutter mobile app for field agents visiting small shops. It should
 - SharedPreferences for local visit persistence, accessed through the data layer and repository.
 - Keep sync behind a data-layer abstraction so the stub can be replaced independently.
 
-These are architectural decisions and requirements, not proof that implementation is complete. Check source files and `pubspec.yaml` before claiming a feature or package is present. The repository may still be at the Flutter starter stage.
-
 ## Working rules
 
+- Import project libraries using `package:shop_log/...` paths.
+- Define route names in `lib/app/routing/app_route_names.dart` and register their page builders in `app_router.dart`. Navigate through `AppRouter.push(context, AppRouteNames.logVisit)` and return through `AppRouter.pop(context)`. Keep feature pages under `lib/features/visits/presentation/pages/`.
+- Reuse the system light and dark themes, component styles, and tokens in `lib/core/theme/`.
+- Use `assets/shoplog_icon.png` as the source for mobile launcher icons.
+- Use the declared `flutter_bloc` and `shared_preferences` packages for visit implementation. The current pages are navigation shells. Use `flutter_test`, `bloc_test`, and `mocktail` for the planned sync and retry coverage.
 - Preserve the two-screen, offline-first workflow and prioritize saving a visit locally before attempting sync.
 - Keep presentation, domain, and data responsibilities separate. Do not access SharedPreferences from a widget or BLoC.
 - Do not introduce a real backend, authentication, analytics, or extra product scope without an explicit requirement.

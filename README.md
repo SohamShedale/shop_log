@@ -9,7 +9,7 @@ ShopLog is a Flutter app for field agents who visit small shops and need to reco
 - Send unsynced visits to a fake endpoint or local sync stub, and allow failed sync attempts to be retried.
 - Keep the main experience focused on two screens: today's visits and the visit form.
 
-Taking a shop-front photo and adding automated sync/retry coverage are stretch goals. They are not represented as implemented features until the application code supports them.
+Stretch goals include a shop-front photo, a sync and retry test, and a short screen recording linked from this README. They are not represented as implemented features until the application code supports them.
 
 ## Architecture
 
@@ -17,12 +17,18 @@ The planned app structure uses clean architecture organized by feature, BLoC for
 
 ## Development
 
-This repository currently contains the Flutter starter project. Add or update dependencies in `pubspec.yaml` as implementation work begins. Typical Flutter commands are:
+The app currently opens today's visits and can navigate to the visit form screen. Both screens are placeholders. Visit capture, persistence, and sync are planned. The app follows the system light or dark theme and uses the ShopLog launcher icon on Android and iOS.
+
+Run the app with the Flutter SDK:
 
 ```sh
 flutter pub get
 flutter run
 ```
+
+Run the navigation smoke test with `flutter test`. The project includes `flutter_bloc` for state management, `shared_preferences` for local storage, and `bloc_test` and `mocktail` for future sync and retry tests.
+
+To update the mobile launcher icons, replace `assets/shoplog_icon.png` and run `dart run flutter_launcher_icons`.
 
 ## Project guidance
 

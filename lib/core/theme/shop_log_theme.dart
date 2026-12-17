@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_component_themes.dart';
-import 'tokens/app_colors.dart';
-import 'tokens/app_typography.dart';
+import 'package:shop_log/core/theme/app_component_themes.dart';
+import 'package:shop_log/core/theme/tokens/app_colors.dart';
+import 'package:shop_log/core/theme/tokens/app_typography.dart';
 
 abstract final class ShopLogTheme {
   static final light = _build(AppColors.light);

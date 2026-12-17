@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens/app_radius.dart';
-import 'tokens/app_spacing.dart';
+import 'package:shop_log/core/theme/tokens/app_radius.dart';
+import 'package:shop_log/core/theme/tokens/app_spacing.dart';
 
 abstract final class AppComponentThemes {
   static ThemeData apply(ThemeData base) {
