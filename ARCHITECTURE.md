@@ -27,7 +27,8 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 
 - The immutable [Visit entity](lib/features/visits/domain/entities/visit.dart) holds a stable ID, UTC creation time, shop name, outcome, optional note, and sync status. A new visit defaults to `pending`. Calling `withSyncStatus` returns a copy with the same ID and visit details.
 - The [VisitRepository contract](lib/features/visits/domain/repositories/visit_repository.dart) exposes local reads and saves, sync by visit ID, and retry of outstanding visits across dates. The log operation returns the saved pending visit so the caller can request sync separately.
-- [LogVisit](lib/features/visits/domain/usecases/log_visit.dart) awaits the local save, starts a background sync for the saved ID, and returns the saved visit. A failed save propagates to the caller and skips sync. Background sync errors are logged and the saved visit remains available for retry. The list and retry use cases are planned.
+- [LogVisit](lib/features/visits/domain/usecases/log_visit.dart) awaits the local save, starts a background sync for the saved ID, and returns the saved visit. A failed save propagates to the caller and skips sync. Background sync errors are logged and the saved visit remains available for retry.
+- [GetTodayVisits](lib/features/visits/domain/usecases/get_today_visits.dart) reads locally saved visits, selects those whose creation time falls on the current device-local calendar date, and returns them newest first across all sync states. Storage errors propagate to the caller. The retry use case is planned.
 - Pure business rules, including which visits belong to today's local date.
 
 ### Data
