@@ -1,0 +1,92 @@
+# ShopLog Architecture
+
+## Architectural direction
+
+ShopLog uses **clean architecture organized feature-first**. Each feature owns its presentation, domain, and data code. The domain layer contains application rules and contracts; the data layer implements those contracts; the presentation layer renders screens and coordinates user actions through **BLoC**.
+
+The local store is **SharedPreferences**. It is accessed only through the data layer, behind a repository implementation. The UI and domain layer must not call `SharedPreferences` directly.
+
+## Product scope
+
+The core app has two screens:
+
+1. **Today's visits** — lists visits recorded for the current local calendar day and exposes each visit's sync state.
+2. **Log a visit** — captures shop name, outcome, and an optional note.
+
+Visits must be persisted on the device and survive app restarts. A sync adapter targets a fake endpoint or local stub. A failed attempt leaves the visit locally available and retryable. A shop-front photo and automated sync/retry tests are stretch goals.
+
+## Layers and responsibilities
+
+### Presentation
+
+- Flutter screens and reusable widgets for the two primary screens.
+- BLoCs and events/states for loading today's visits, creating visits, showing sync status, and requesting retries.
+- No storage format or endpoint details in widgets/BLoCs.
+
+### Domain
+
+- Visit entity and sync status representation.
+- Repository contracts (for example, `VisitRepository`).
+- Use cases such as `GetTodayVisits`, `LogVisit`, and `RetryVisitSync`.
+- Pure business rules, including which visits belong to today's local date.
+
+### Data
+
+- Repository implementations that coordinate local persistence and sync.
+- SharedPreferences data source that serializes and retrieves visits.
+- Sync data source/adapter for the fake endpoint or local stub.
+- Mapping between persisted DTOs and domain entities.
+
+## Suggested feature-first layout
+
+```text
+lib/
+  app/
+    app.dart
+    app_dependencies.dart
+  features/
+    visits/
+      data/
+        datasources/
+        models/
+        repositories/
+      domain/
+        entities/
+        repositories/
+        usecases/
+      presentation/
+        bloc/
+        pages/
+        widgets/
+  main.dart
+```
+
+This is a target layout, not a claim that these files or layers already exist. Keep related visit functionality together under `features/visits` unless a distinct feature emerges.
+
+## Data and sync flow
+
+1. The visit form validates its input and dispatches a BLoC event.
+2. The BLoC calls the `LogVisit` use case, which delegates to `VisitRepository`.
+3. The repository creates a visit with a stable identifier, timestamp, and **pending** sync state, then persists it locally before starting sync.
+4. The sync adapter attempts to send the visit. Success updates the stored state to **synced**; failure keeps it pending/failed and available for retry.
+5. The visits screen reads the local repository so it can show records regardless of connectivity. A retry action reattempts eligible unsynced visits and emits updated state.
+
+Persist before network work so a failed request cannot erase the agent's entry. Keep sync behavior behind an interface so the stub can later be replaced without changing the UI or domain rules.
+
+## Persistence notes
+
+SharedPreferences stores small key/value data and is sufficient for this project's requested local persistence. Store a versioned, serializable representation of visits and handle malformed or missing values safely. Do not treat an in-memory list as the source of truth. If visit volume or query needs outgrow simple serialized preferences, revisit the storage choice as a deliberate architecture change.
+
+Store timestamps in a consistent representation (for example, UTC ISO-8601) and determine "today" using the device's local calendar. If photo capture is implemented, store the image file in app-managed storage and persist its local path; do not put image bytes into SharedPreferences.
+
+## Dependency direction
+
+```text
+presentation -> domain <- data
+```
+
+Presentation depends on domain use cases/contracts. Data implements domain contracts. Domain should remain independent of Flutter widgets, BLoC, SharedPreferences, and transport details. Wire concrete data implementations to use cases/BLoCs in the app composition root.
+
+## Current implementation status
+
+At the time this document was written, the repository is a Flutter starter app. The architecture above describes the agreed direction and product requirements. Confirm the actual source and `pubspec.yaml` before describing dependencies or features as implemented.
