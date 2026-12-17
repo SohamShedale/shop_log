@@ -34,7 +34,7 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 
 - Repository implementations that coordinate local persistence and sync.
 - SharedPreferences data source that serializes and retrieves visits.
-- Sync data source/adapter for the fake endpoint or local stub.
+- The [VisitSyncAdapter](lib/features/visits/data/datasources/visit_sync_adapter.dart) accepts a saved visit and reports whether delivery succeeded. The [local stub](lib/features/visits/data/datasources/local_visit_sync_stub.dart) returns `unavailable` on the first send of each visit ID and `accepted` on subsequent sends of that ID. Its attempt history lasts for the lifetime of the stub instance. The repository owns persisted sync status.
 - Mapping between persisted DTOs and domain entities.
 
 ## Suggested feature-first layout
@@ -98,5 +98,5 @@ Presentation depends on domain use cases/contracts. Data implements domain contr
 - **Navigation.** Route constants live in `lib/app/routing/app_route_names.dart`. The adjacent `app_router.dart` maps those names to pages and implements push and pop. Feature code calls these methods with `AppRouteNames` constants so navigator changes stay inside the router. `MaterialApp` starts at `AppRouteNames.today`. The two page shells live in `features/visits/presentation/pages/`.
 - **Theme.** `lib/core/theme/shop_log_theme.dart` assembles the light and dark Material themes. The adjacent `tokens/` directory holds color roles (including sync states), font sizes, typography, radii, and spacing. Shared widget styling lives in `app_component_themes.dart`.
 - **Branding.** The Android and iOS launcher icons derive from `assets/shoplog_icon.png`. Generator settings live in `pubspec.yaml`.
-- **Feature dependencies.** The project declares `flutter_bloc` and `shared_preferences`. The [StoredVisitRepository](lib/features/visits/data/repositories/stored_visit_repository.dart) implements the local portion of the repository contract. It assigns a random 128-bit ID and a creation timestamp on the device, awaits the pending visit’s local save, and delegates reads to the same data source. The BLoC, sync adapter, and retry implementation are planned.
+- **Feature dependencies.** The project declares `flutter_bloc` and `shared_preferences`. The [StoredVisitRepository](lib/features/visits/data/repositories/stored_visit_repository.dart) implements the local portion of the repository contract. It assigns a random 128-bit ID and a creation timestamp on the device, awaits the pending visit’s local save, and delegates reads to the same data source. Connecting the adapter to the repository, implementing retry, and wiring the BLoC are planned.
 - **Testing.** The navigation smoke test covers entry, opening the form, and returning. For the planned retry test, simulate a failed send followed by success with `mocktail`, assert the same locally saved visit is retried, and use `bloc_test` to check the resulting state changes.
