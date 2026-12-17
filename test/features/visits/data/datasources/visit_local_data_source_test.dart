@@ -60,4 +60,58 @@ void main() {
     when(() => preferences.getAll(allowList: {key})).thenThrow(error);
     await expectLater(source.readVisits(), throwsA(same(error)));
   });
+
+  test(
+    'overlapping saves retain other visits and replace the matching ID',
+    () async {
+      final values = <String, Object?>{};
+      store(values);
+      when(() => preferences.setString(key, any())).thenAnswer((call) async {
+        values[key] = call.positionalArguments[1];
+      });
+      final first = Visit(
+        id: 'a',
+        createdAt: DateTime.utc(2026),
+        shopName: 'A',
+        outcome: 'Open',
+      );
+      final second = Visit(
+        id: 'b',
+        createdAt: first.createdAt,
+        shopName: 'B',
+        outcome: 'Closed',
+      );
+      final otherSource = VisitLocalDataSource(PreferencesService(preferences));
+      await Future.wait([
+        source.saveVisit(first),
+        otherSource.saveVisit(second),
+        source.saveVisit(first.withSyncStatus(VisitSyncStatus.synced)),
+      ]);
+      final saved = await otherSource.readVisits();
+      expect(saved.map((v) => v.id), ['a', 'b']);
+      expect(saved.map((v) => v.syncStatus), [
+        VisitSyncStatus.synced,
+        VisitSyncStatus.pending,
+      ]);
+    },
+  );
+
+  test(
+    'a failed read preserves storage and allows a subsequent save',
+    () async {
+      final visit = Visit(
+        id: 'a',
+        createdAt: DateTime.utc(2026),
+        shopName: 'A',
+        outcome: 'Open',
+      );
+      store({key: 'corrupt'});
+      await expectLater(source.saveVisit(visit), throwsFormatException);
+      verifyNever(() => preferences.setString(key, any()));
+      store({});
+      when(() => preferences.setString(key, any())).thenAnswer((_) async {});
+      await source.saveVisit(visit);
+      verify(() => preferences.setString(key, any())).called(1);
+    },
+  );
 }
