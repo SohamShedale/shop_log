@@ -77,7 +77,9 @@ Persist before network work so a failed request cannot erase the agent's entry. 
 
 SharedPreferences stores small key/value data and is sufficient for this project's requested local persistence. Store a versioned, serializable representation of visits and handle malformed or missing values safely. Do not treat an in-memory list as the source of truth. If visit volume or query needs outgrow simple serialized preferences, revisit the storage choice as a deliberate architecture change.
 
-Store timestamps in a consistent representation (for example, UTC ISO-8601) and determine "today" using the device's local calendar. If photo capture is implemented, store the image file in app-managed storage and persist its local path; do not put image bytes into SharedPreferences.
+[VisitRecord](lib/features/visits/data/models/visit_record.dart) maps a visit to a version 1 JSON object containing `version`, `id`, `createdAt`, `shopName`, `outcome`, `note`, and `syncStatus`. It preserves the original ID and writes the UTC timestamp using Dart’s ISO-8601 representation. The status codes are `pending`, `synced`, and `failed`. A missing or null note represents an omitted note. Invalid records and unsupported versions raise `FormatException`.
+
+Determine "today" using the device's local calendar. If photo capture is implemented, store the image file in app-managed storage and persist its local path; do not put image bytes into SharedPreferences.
 
 ## Dependency direction
 
