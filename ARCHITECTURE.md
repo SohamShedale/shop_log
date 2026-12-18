@@ -23,6 +23,7 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 - BLoCs and events/states for loading today's visits, creating visits, showing sync status, and requesting retries.
 - The [visit form](lib/features/visits/presentation/pages/log_visit_page.dart) requires nonblank shop and outcome text and accepts an optional multiline note.
 - The [visit form BLoC](lib/features/visits/presentation/bloc/visit_form_bloc.dart) receives a submission with the shop name, outcome, and optional note. It emits `saving` while awaiting `LogVisit`, then `saved` on local success or `failure` on a save error. A failed form accepts a new submission. Each form session accepts at most one successful save.
+- The [today's visits BLoC](lib/features/visits/presentation/bloc/today_visits_bloc.dart) loads local visits through `GetTodayVisits` when `TodayVisitsRequested` is dispatched. It starts in `TodayVisitsLoading`, emits `TodayVisitsEmpty` when no visits exist for today or `TodayVisitsData` when visits are returned, and reports read errors before emitting `TodayVisitsFailure` so a subsequent request can reload.
 - No storage format or endpoint details in widgets/BLoCs.
 
 ### Domain
