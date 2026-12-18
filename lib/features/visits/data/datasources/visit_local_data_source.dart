@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shop_log/core/storage/preferences_service.dart';
@@ -10,8 +11,12 @@ final class VisitLocalDataSource {
   static const storageKey = 'shoplog.visits';
   // All instances in this isolate update the same preference key.
   static Future<void> _pendingWrites = Future<void>.value();
+  static final StreamController<void> _changes =
+      StreamController<void>.broadcast();
 
   final PreferencesService _preferences;
+
+  Stream<void> get changes => _changes.stream;
 
   Future<List<Visit>> readVisits() async {
     final value = await _preferences.readString(storageKey);
@@ -41,5 +46,6 @@ final class VisitLocalDataSource {
     }
     final records = visits.map(VisitRecord.toJson).toList();
     await _preferences.writeString(storageKey, jsonEncode(records));
+    _changes.add(null);
   }
 }

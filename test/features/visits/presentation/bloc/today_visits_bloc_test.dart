@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -18,11 +20,16 @@ void main() {
   );
   late _LocalRepository repository;
   late GetTodayVisits getTodayVisits;
+  late StreamController<void> changes;
 
   setUp(() {
     repository = _LocalRepository();
+    changes = StreamController<void>.broadcast();
+    when(() => repository.visitChanges).thenAnswer((_) => changes.stream);
     getTodayVisits = GetTodayVisits(repository, now: () => today);
   });
+
+  tearDown(() => changes.close());
 
   test('starts in the loading state', () {
     final bloc = TodayVisitsBloc(getTodayVisits);
@@ -70,5 +77,26 @@ void main() {
       TodayVisitsData([visit]),
     ],
     errors: () => [same(error)],
+  );
+
+  final syncedVisit = visit.withSyncStatus(VisitSyncStatus.synced);
+  blocTest<TodayVisitsBloc, TodayVisitsState>(
+    'refreshes without loading state when stored visits change',
+    build: () {
+      when(() => repository.readVisits()).thenAnswer((_) async => [visit]);
+      return TodayVisitsBloc(getTodayVisits);
+    },
+    act: (bloc) async {
+      bloc.add(const TodayVisitsRequested());
+      await bloc.stream.firstWhere((s) => s is TodayVisitsData);
+      when(
+        () => repository.readVisits(),
+      ).thenAnswer((_) async => [syncedVisit]);
+      changes.add(null);
+    },
+    expect: () => [
+      TodayVisitsData([visit]),
+      TodayVisitsData([syncedVisit]),
+    ],
   );
 }

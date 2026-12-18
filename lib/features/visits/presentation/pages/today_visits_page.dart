@@ -39,7 +39,12 @@ class TodayVisitsPage extends StatelessWidget {
       ),
     ),
     floatingActionButton: FloatingActionButton.extended(
-      onPressed: () => AppRouter.push<void>(context, AppRouteNames.logVisit),
+      onPressed: () async {
+        await AppRouter.push<void>(context, AppRouteNames.logVisit);
+        if (context.mounted) {
+          context.read<TodayVisitsBloc>().add(const TodayVisitsRefreshed());
+        }
+      },
       icon: const Icon(Icons.add),
       label: const Text('Log a visit'),
     ),

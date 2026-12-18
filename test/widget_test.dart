@@ -12,6 +12,9 @@ void main() {
   testWidgets('Opens the visit form and returns to today', (tester) async {
     final repository = _Repository();
     when(() => repository.readVisits()).thenAnswer((_) async => []);
+    when(
+      () => repository.visitChanges,
+    ).thenAnswer((_) => const Stream.empty());
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [

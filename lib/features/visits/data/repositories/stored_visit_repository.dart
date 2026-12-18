@@ -15,6 +15,9 @@ final class StoredVisitRepository implements VisitRepository {
   final Random _random = Random.secure();
 
   @override
+  Stream<void> get visitChanges => _store.changes;
+
+  @override
   Future<List<Visit>> readVisits() => _store.readVisits();
 
   @override
