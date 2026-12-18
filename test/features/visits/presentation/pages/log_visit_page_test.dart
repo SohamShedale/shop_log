@@ -17,6 +17,7 @@ void main() {
   setUp(() {
     repo = _Repository();
     when(() => repo.readVisits()).thenAnswer((_) async => []);
+    when(() => repo.visitChanges).thenAnswer((_) => const Stream.empty());
   });
   Future<void> openForm(WidgetTester tester) async {
     await tester.pumpWidget(

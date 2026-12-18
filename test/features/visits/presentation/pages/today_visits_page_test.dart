@@ -17,10 +17,15 @@ class _Repository extends Mock implements VisitRepository {}
 void main() {
   final today = DateTime(2026, 12, 18, 10);
   late _Repository repository;
+  late StreamController<void> changes;
 
   setUp(() {
     repository = _Repository();
+    changes = StreamController<void>.broadcast();
+    when(() => repository.visitChanges).thenAnswer((_) => changes.stream);
   });
+
+  tearDown(() => changes.close());
 
   Future<void> pumpTodayPage(WidgetTester tester) => tester.pumpWidget(
     MultiRepositoryProvider(
@@ -114,5 +119,53 @@ void main() {
       tester.widget<Text>(find.text('Sync failed')).style?.color,
       colors.syncFailed,
     );
+  });
+
+  testWidgets('refreshes list after saving and when stored sync status changes', (
+    tester,
+  ) async {
+    final savedVisit = Visit(
+      id: 'visit-1',
+      createdAt: today,
+      shopName: 'Fresh Market',
+      outcome: 'Delivered',
+      syncStatus: VisitSyncStatus.pending,
+    );
+    when(() => repository.readVisits()).thenAnswer((_) async => []);
+    when(
+      () => repository.logVisit(
+        shopName: 'Fresh Market',
+        outcome: 'Delivered',
+        note: null,
+      ),
+    ).thenAnswer((_) async => savedVisit);
+    when(() => repository.syncVisit(savedVisit.id)).thenAnswer((_) async {});
+
+    await pumpTodayPage(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('No visits logged today'), findsOneWidget);
+
+    await tester.tap(find.text('Log a visit'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Fresh Market');
+    await tester.enterText(fields.at(1), 'Delivered');
+    when(() => repository.readVisits()).thenAnswer((_) async => [savedVisit]);
+    await tester.ensureVisible(find.text('Save visit'));
+    await tester.tap(find.text('Save visit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fresh Market'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+
+    when(
+      () => repository.readVisits(),
+    ).thenAnswer((_) async => [savedVisit.withSyncStatus(VisitSyncStatus.synced)]);
+    changes.add(null);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Pending'), findsNothing);
   });
 }

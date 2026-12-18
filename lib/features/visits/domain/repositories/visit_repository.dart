@@ -1,6 +1,9 @@
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 
 abstract interface class LocalVisitRepository {
+  /// Notifies listeners after a local visit write completes.
+  Stream<void> get visitChanges;
+
   /// Reads all locally saved visits across dates, including unsynced visits.
   /// An empty store yields an empty list. Storage errors propagate to the caller.
   Future<List<Visit>> readVisits();

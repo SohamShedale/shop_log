@@ -7,6 +7,8 @@ final class GetTodayVisits {
   final LocalVisitRepository _repository;
   final DateTime Function() _now;
 
+  Stream<void> get changes => _repository.visitChanges;
+
   Future<List<Visit>> call() async {
     final visits = await _repository.readVisits();
     final today = _now().toLocal();

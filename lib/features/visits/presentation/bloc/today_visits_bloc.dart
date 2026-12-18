@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
@@ -8,6 +10,10 @@ sealed class TodayVisitsEvent {
 
 final class TodayVisitsRequested extends TodayVisitsEvent {
   const TodayVisitsRequested();
+}
+
+final class TodayVisitsRefreshed extends TodayVisitsEvent {
+  const TodayVisitsRefreshed();
 }
 
 sealed class TodayVisitsState {
@@ -71,9 +77,14 @@ final class TodayVisitsFailure extends TodayVisitsState {
 final class TodayVisitsBloc extends Bloc<TodayVisitsEvent, TodayVisitsState> {
   TodayVisitsBloc(this._getTodayVisits) : super(const TodayVisitsLoading()) {
     on<TodayVisitsRequested>(_load);
+    on<TodayVisitsRefreshed>(_refresh);
+    _changesSubscription = _getTodayVisits.changes.listen(
+      (_) => add(const TodayVisitsRefreshed()),
+    );
   }
 
   final GetTodayVisits _getTodayVisits;
+  late final StreamSubscription<void> _changesSubscription;
 
   Future<void> _load(
     TodayVisitsRequested event,
@@ -82,6 +93,15 @@ final class TodayVisitsBloc extends Bloc<TodayVisitsEvent, TodayVisitsState> {
     if (state is! TodayVisitsLoading) {
       emit(const TodayVisitsLoading());
     }
+    await _emitVisits(emit);
+  }
+
+  Future<void> _refresh(
+    TodayVisitsRefreshed event,
+    Emitter<TodayVisitsState> emit,
+  ) => _emitVisits(emit);
+
+  Future<void> _emitVisits(Emitter<TodayVisitsState> emit) async {
     try {
       final visits = await _getTodayVisits();
       emit(
@@ -93,5 +113,11 @@ final class TodayVisitsBloc extends Bloc<TodayVisitsEvent, TodayVisitsState> {
       addError(error, stackTrace);
       emit(const TodayVisitsFailure());
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _changesSubscription.cancel();
+    return super.close();
   }
 }
