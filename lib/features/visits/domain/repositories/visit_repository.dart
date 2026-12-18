@@ -14,6 +14,7 @@ abstract interface class LocalVisitRepository {
     required String shopName,
     required String outcome,
     String? note,
+    String? photoPath,
   });
 }
 

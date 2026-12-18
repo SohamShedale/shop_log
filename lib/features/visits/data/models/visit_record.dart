@@ -15,6 +15,7 @@ abstract final class VisitRecord {
     'shopName': visit.shopName,
     'outcome': visit.outcome,
     'note': visit.note,
+    if (visit.photoPath != null) 'photoPath': visit.photoPath,
     'syncStatus': _statusCodes[visit.syncStatus]!,
   };
 
@@ -29,7 +30,9 @@ abstract final class VisitRecord {
           'syncStatus': String statusCode,
         }
         when version == _version) {
-      final note = (json as Map)['note'];
+      final map = json as Map;
+      final note = map['note'];
+      final photoPath = map['photoPath'];
       final createdAt = DateTime.tryParse(timestamp);
       if (createdAt == null ||
           !createdAt.isUtc ||
@@ -40,6 +43,11 @@ abstract final class VisitRecord {
       }
       if (note != null && note is! String) {
         throw const FormatException('Expected a string or null visit note.');
+      }
+      if (photoPath != null && photoPath is! String) {
+        throw const FormatException(
+          'Expected a string or null visit photo path.',
+        );
       }
       final status = _statusCodes.entries
           .firstWhere(
@@ -54,6 +62,7 @@ abstract final class VisitRecord {
         shopName: shopName,
         outcome: outcome,
         note: note as String?,
+        photoPath: photoPath as String?,
         syncStatus: status,
       );
     }

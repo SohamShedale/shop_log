@@ -204,4 +204,23 @@ void main() {
     expect(find.text('Synced'), findsOneWidget);
     expect(find.text('Retry sync'), findsNothing);
   });
+
+  testWidgets('handles missing visit photo file gracefully', (tester) async {
+    final visitWithMissingPhoto = Visit(
+      id: 'visit-1',
+      createdAt: today,
+      shopName: 'Corner Store',
+      outcome: 'Restocked',
+      photoPath: '/tmp/missing_shoplog_photo_12345.jpg',
+    );
+    when(
+      () => repository.readVisits(),
+    ).thenAnswer((_) async => [visitWithMissingPhoto]);
+
+    await pumpTodayPage(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Corner Store'), findsOneWidget);
+    expect(find.text('Photo unavailable'), findsOneWidget);
+  });
 }

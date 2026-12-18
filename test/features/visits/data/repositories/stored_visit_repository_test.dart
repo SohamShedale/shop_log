@@ -12,6 +12,8 @@ import 'package:shop_log/features/visits/domain/entities/visit.dart';
 
 class _Preferences extends Mock implements SharedPreferencesAsync {}
 
+class _MockSyncAdapter extends Mock implements VisitSyncAdapter {}
+
 class _RecordingAdapter implements VisitSyncAdapter {
   final sent = <String>[];
   final delivery = Completer<VisitDeliveryResult>();
@@ -137,5 +139,44 @@ void main() {
     await expectLater(repo.retryUnsyncedVisits(), throwsStateError);
     useStoredPreferences();
     await repo.retryUnsyncedVisits();
+  });
+
+  test('fails first send, retries the same saved ID, and succeeds', () async {
+    useStoredPreferences();
+    registerFallbackValue(
+      Visit(
+        id: 'fallback',
+        createdAt: DateTime.utc(2026),
+        shopName: 'Market',
+        outcome: 'Open',
+      ),
+    );
+    final adapter = _MockSyncAdapter();
+    final repo = StoredVisitRepository(
+      VisitLocalDataSource(PreferencesService(preferences)),
+      adapter,
+    );
+    final saved = await repo.logVisit(shopName: 'Market', outcome: 'Open');
+
+    when(
+      () => adapter.send(any()),
+    ).thenAnswer((_) async => VisitDeliveryResult.unavailable);
+    await repo.syncVisit(saved.id);
+    expect(
+      (await repo.readVisits()).single.syncStatus,
+      VisitSyncStatus.failed,
+    );
+
+    when(
+      () => adapter.send(any()),
+    ).thenAnswer((_) async => VisitDeliveryResult.accepted);
+    await repo.retryUnsyncedVisits();
+
+    final visits = await repo.readVisits();
+    expect(visits, hasLength(1));
+    expect(visits.single.id, saved.id);
+    expect(visits.single.syncStatus, VisitSyncStatus.synced);
+    final captured = verify(() => adapter.send(captureAny())).captured;
+    expect(captured.cast<Visit>().map((v) => v.id), [saved.id, saved.id]);
   });
 }

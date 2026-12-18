@@ -7,6 +7,7 @@ final class Visit {
     required this.shopName,
     required this.outcome,
     this.note,
+    this.photoPath,
     this.syncStatus = VisitSyncStatus.pending,
   }) : createdAt = createdAt.toUtc();
 
@@ -15,6 +16,7 @@ final class Visit {
   final String shopName;
   final String outcome;
   final String? note;
+  final String? photoPath;
   final VisitSyncStatus syncStatus;
 
   Visit withSyncStatus(VisitSyncStatus status) => Visit(
@@ -23,6 +25,7 @@ final class Visit {
     shopName: shopName,
     outcome: outcome,
     note: note,
+    photoPath: photoPath,
     syncStatus: status,
   );
 }
