@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/data/datasources/local_visit_sync_stub.dart';
 import 'package:shop_log/features/visits/data/datasources/visit_sync_adapter.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';

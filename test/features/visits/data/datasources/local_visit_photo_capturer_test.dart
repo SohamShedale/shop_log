@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/core/permissions/permission_service.dart';
 import 'package:shop_log/features/visits/data/datasources/local_visit_photo_capturer.dart';
-import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';
 
 class _PermissionService extends Mock implements PermissionService {}
 

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/data/datasources/visit_local_data_source.dart';
 import 'package:shop_log/features/visits/data/datasources/visit_sync_adapter.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';

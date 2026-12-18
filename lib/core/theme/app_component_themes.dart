@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:shop_log/core/theme/tokens/app_radius.dart';
-import 'package:shop_log/core/theme/tokens/app_spacing.dart';
+import 'package:shop_log/core/theme/tokens/app_dimensions.dart';
 
 abstract final class AppComponentThemes {
   static ThemeData apply(ThemeData base) {
@@ -13,21 +12,26 @@ abstract final class AppComponentThemes {
         foregroundColor: colors.onSurface,
         titleTextStyle: type.titleLarge?.copyWith(color: colors.onSurface),
       ),
-      cardTheme: const CardThemeData(shape: AppRadius.shape),
+      cardTheme: const CardThemeData(shape: AppDimensions.shape),
       inputDecorationTheme: const InputDecorationThemeData(
         filled: true,
-        contentPadding: AppSpacing.contentPadding,
-        border: OutlineInputBorder(borderRadius: AppRadius.corner),
+        contentPadding: AppDimensions.contentPadding,
+        border: OutlineInputBorder(borderRadius: AppDimensions.corner),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: AppRadius.shape,
-          minimumSize: const Size(AppSpacing.controlHeight, AppSpacing.controlHeight),
-          padding: AppSpacing.contentPadding,
+          shape: AppDimensions.shape,
+          minimumSize: const Size(
+            AppDimensions.controlHeight,
+            AppDimensions.controlHeight,
+          ),
+          padding: AppDimensions.contentPadding,
           textStyle: type.labelLarge,
         ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: AppRadius.shape),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: AppDimensions.shape,
+      ),
     );
   }
 }

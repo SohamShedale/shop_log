@@ -1,5 +1,4 @@
-/// Source for capturing or picking a shop-front photo.
-enum VisitPhotoSource { camera, gallery }
+import 'package:shop_log/core/constants/app_enums.dart';
 
 /// Captures or picks a shop-front photo into app-managed storage.
 ///

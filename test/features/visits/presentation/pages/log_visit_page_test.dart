@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/app/routing/app_router.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';

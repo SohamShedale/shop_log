@@ -1,3 +1,4 @@
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 
 abstract final class VisitRecord {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
 import 'package:shop_log/features/visits/domain/usecases/retry_visit_sync.dart';

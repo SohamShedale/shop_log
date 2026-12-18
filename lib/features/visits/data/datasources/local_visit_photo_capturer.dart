@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/core/permissions/permission_service.dart';
 import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';
 

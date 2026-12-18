@@ -1,4 +1,4 @@
-enum VisitSyncStatus { pending, synced, failed }
+import 'package:shop_log/core/constants/app_enums.dart';
 
 final class Visit {
   Visit({

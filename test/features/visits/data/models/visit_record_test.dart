@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/data/models/visit_record.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 

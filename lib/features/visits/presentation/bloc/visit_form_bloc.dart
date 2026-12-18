@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
 
 final class VisitFormSubmitted {
@@ -14,8 +15,6 @@ final class VisitFormSubmitted {
   final String? note;
   final String? photoPath;
 }
-
-enum VisitFormState { initial, saving, saved, failure }
 
 final class VisitFormBloc extends Bloc<VisitFormSubmitted, VisitFormState> {
   VisitFormBloc(this._logVisit) : super(VisitFormState.initial) {

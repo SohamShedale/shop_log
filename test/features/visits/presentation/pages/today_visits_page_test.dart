@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/app/routing/app_router.dart';
+import 'package:shop_log/core/constants/app_enums.dart';
 import 'package:shop_log/core/theme/shop_log_theme.dart';
 import 'package:shop_log/core/theme/tokens/app_colors.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
