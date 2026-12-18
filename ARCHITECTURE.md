@@ -21,6 +21,7 @@ Visits must be persisted on the device and survive app restarts. A sync adapter 
 
 - Flutter screens and reusable widgets for the two primary screens.
 - BLoCs and events/states for loading today's visits, creating visits, showing sync status, and requesting retries.
+- The [visit form BLoC](lib/features/visits/presentation/bloc/visit_form_bloc.dart) receives a submission with the shop name, outcome, and optional note. It emits `saving` while awaiting `LogVisit`, then `saved` on local success or `failure` on a save error. A failed form accepts a new submission. Each form session accepts at most one successful save.
 - No storage format or endpoint details in widgets/BLoCs.
 
 ### Domain
