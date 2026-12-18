@@ -1,12 +1,34 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shop_log/features/visits/presentation/pages/log_visit_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shop_log/app/routing/app_router.dart';
+import 'package:shop_log/features/visits/domain/entities/visit.dart';
+import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
+import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
+
+class _Repository extends Mock implements VisitRepository {}
 
 void main() {
+  late _Repository repo;
+  setUp(() => repo = _Repository());
+  Future<void> openForm(WidgetTester tester) async {
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: LogVisit(repo),
+        child: MaterialApp(routes: AppRouter.routes),
+      ),
+    );
+    await tester.tap(find.text('Log a visit'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('requires nonblank shop and outcome and accepts an empty note', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: LogVisitPage()));
+    await openForm(tester);
     final form = tester.state<FormState>(find.byType(Form));
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), '   ');
@@ -19,4 +41,44 @@ void main() {
     await tester.enterText(fields.at(1), 'Owner requested a follow-up');
     expect(form.validate(), isTrue);
   });
+
+  testWidgets(
+    'retains fields on failure and returns after a successful retry',
+    (tester) async {
+      final write = Completer<Visit>();
+      final visit = Visit(
+        id: '1',
+        createdAt: DateTime.utc(2026),
+        shopName: 'Market',
+        outcome: 'Open',
+        note: 'Restocked',
+      );
+      Future<Visit> save() =>
+          repo.logVisit(shopName: 'Market', outcome: 'Open', note: 'Restocked');
+      when(save).thenAnswer((_) => write.future);
+      when(() => repo.syncVisit('1')).thenAnswer((_) async {});
+      await openForm(tester);
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), ' Market ');
+      await tester.enterText(fields.at(1), 'Open');
+      await tester.enterText(fields.at(2), 'Restocked');
+      await tester.ensureVisible(find.text('Save visit'));
+      await tester.tap(find.text('Save visit'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      write.completeError(StateError('disk full'));
+      await tester.pumpAndSettle();
+      expect(find.text('Restocked'), findsOneWidget);
+      expect(find.textContaining('Couldn’t save'), findsOneWidget);
+      when(save).thenAnswer((_) async => visit);
+      await tester.ensureVisible(find.text('Save visit'));
+      await tester.tap(find.text('Save visit'));
+      await tester.pumpAndSettle();
+      expect(find.text("Today's visits"), findsOneWidget);
+      verify(save).called(2);
+    },
+  );
 }
