@@ -6,7 +6,7 @@ import 'package:shop_log/app/routing/app_router.dart';
 import 'package:shop_log/core/theme/shop_log_theme.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const AppDependencies(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -14,15 +14,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppDependencies(
-      child: MaterialApp(
-        title: 'ShopLog',
-        theme: ShopLogTheme.light,
-        darkTheme: ShopLogTheme.dark,
-        themeMode: ThemeMode.system,
-        initialRoute: AppRouteNames.today,
-        routes: AppRouter.routes,
-      ),
+    return MaterialApp(
+      title: 'ShopLog',
+      theme: ShopLogTheme.light,
+      darkTheme: ShopLogTheme.dark,
+      themeMode: ThemeMode.system,
+      initialRoute: AppRouteNames.today,
+      routes: AppRouter.routes,
     );
   }
 }
