@@ -7,18 +7,24 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/app/routing/app_router.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
+import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
 import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
 import 'package:shop_log/features/visits/domain/usecases/retry_visit_sync.dart';
 
 class _Repository extends Mock implements VisitRepository {}
 
+class _PhotoCapturer extends Mock implements VisitPhotoCapturer {}
+
 void main() {
   late _Repository repo;
+  late _PhotoCapturer photoCapturer;
   setUp(() {
     repo = _Repository();
+    photoCapturer = _PhotoCapturer();
     when(() => repo.readVisits()).thenAnswer((_) async => []);
     when(() => repo.visitChanges).thenAnswer((_) => const Stream.empty());
+    when(() => photoCapturer.capturePhoto()).thenAnswer((_) async => null);
   });
   Future<void> openForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -27,6 +33,7 @@ void main() {
           RepositoryProvider<LogVisit>.value(value: LogVisit(repo)),
           RepositoryProvider<GetTodayVisits>.value(value: GetTodayVisits(repo)),
           RepositoryProvider<RetryVisitSync>.value(value: RetryVisitSync(repo)),
+          RepositoryProvider<VisitPhotoCapturer>.value(value: photoCapturer),
         ],
         child: MaterialApp(routes: AppRouter.routes),
       ),
@@ -91,4 +98,52 @@ void main() {
       verify(save).called(2);
     },
   );
+
+  testWidgets('attaches shop photo preview and passes path when saving', (
+    tester,
+  ) async {
+    const capturedPath = '/tmp/nonexistent_shop_front.jpg';
+    final visit = Visit(
+      id: '2',
+      createdAt: DateTime.utc(2026),
+      shopName: 'Market',
+      outcome: 'Open',
+      photoPath: capturedPath,
+    );
+    when(
+      () => photoCapturer.capturePhoto(),
+    ).thenAnswer((_) async => capturedPath);
+    when(
+      () => repo.logVisit(
+        shopName: 'Market',
+        outcome: 'Open',
+        note: null,
+        photoPath: capturedPath,
+      ),
+    ).thenAnswer((_) async => visit);
+    when(() => repo.syncVisit('2')).thenAnswer((_) async {});
+
+    await openForm(tester);
+    await tester.tap(find.text('Attach shop photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Retake shop photo'), findsOneWidget);
+    expect(find.byTooltip('Remove photo'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Market');
+    await tester.enterText(fields.at(1), 'Open');
+    await tester.ensureVisible(find.text('Save visit'));
+    await tester.tap(find.text('Save visit'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repo.logVisit(
+        shopName: 'Market',
+        outcome: 'Open',
+        note: null,
+        photoPath: capturedPath,
+      ),
+    ).called(1);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -139,6 +141,7 @@ class _VisitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final note = visit.note;
+    final photoPath = visit.photoPath;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.gapMedium),
@@ -161,6 +164,68 @@ class _VisitCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.gapSmall),
               Text(note, style: textTheme.bodySmall),
             ],
+            if (photoPath != null && photoPath.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.gapSmall),
+              _VisitPhoto(path: photoPath),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VisitPhoto extends StatelessWidget {
+  const _VisitPhoto({required this.path});
+
+  final String path;
+
+  @override
+  Widget build(BuildContext context) {
+    final file = File(path);
+    if (!file.existsSync()) return const _MissingPhotoPlaceholder();
+    return ClipRRect(
+      borderRadius: AppRadius.corner,
+      child: Image.file(
+        file,
+        height: 140,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const _MissingPhotoPlaceholder(),
+      ),
+    );
+  }
+}
+
+class _MissingPhotoPlaceholder extends StatelessWidget {
+  const _MissingPhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: AppRadius.corner,
+      ),
+      child: SizedBox(
+        height: 72,
+        width: double.infinity,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.broken_image_outlined,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: AppSpacing.gapSmall),
+            Text(
+              'Photo unavailable',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),

@@ -11,6 +11,7 @@ void main() {
     shopName: 'Corner Shop',
     outcome: 'Visited',
     note: 'Owner said "come back tomorrow".',
+    photoPath: '/app/visit_photos/shop.jpg',
   );
 
   test('JSON round trip preserves identity, microseconds and sync state', () {
@@ -22,13 +23,23 @@ void main() {
       expect(restored.shopName, visit.shopName);
       expect(restored.outcome, visit.outcome);
       expect(restored.note, visit.note);
+      expect(restored.photoPath, visit.photoPath);
       expect(restored.syncStatus, status);
     }
   });
 
-  test('accepts an omitted note and rejects unknown record versions', () {
-    final json = VisitRecord.toJson(visit)..remove('note');
-    expect(VisitRecord.fromJson(json).note, isNull);
+  test('reads older records without photoPath and rejects invalid photoPath', () {
+    final json = VisitRecord.toJson(visit)
+      ..remove('note')
+      ..remove('photoPath');
+    final restored = VisitRecord.fromJson(json);
+    expect(restored.note, isNull);
+    expect(restored.photoPath, isNull);
+
+    json['photoPath'] = 123;
+    expect(() => VisitRecord.fromJson(json), throwsFormatException);
+
+    json['photoPath'] = '/app/visit_photos/shop.jpg';
     json['version'] = 2;
     expect(() => VisitRecord.fromJson(json), throwsFormatException);
   });

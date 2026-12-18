@@ -6,11 +6,13 @@ final class VisitFormSubmitted {
     required this.shopName,
     required this.outcome,
     this.note,
+    this.photoPath,
   });
 
   final String shopName;
   final String outcome;
   final String? note;
+  final String? photoPath;
 }
 
 enum VisitFormState { initial, saving, saved, failure }
@@ -33,6 +35,7 @@ final class VisitFormBloc extends Bloc<VisitFormSubmitted, VisitFormState> {
         shopName: event.shopName,
         outcome: event.outcome,
         note: event.note,
+        photoPath: event.photoPath,
       );
       emit(VisitFormState.saved);
     } catch (error, stackTrace) {

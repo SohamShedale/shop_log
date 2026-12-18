@@ -25,6 +25,7 @@ final class StoredVisitRepository implements VisitRepository {
     required String shopName,
     required String outcome,
     String? note,
+    String? photoPath,
   }) async {
     final id = List.generate(
       16,
@@ -36,6 +37,7 @@ final class StoredVisitRepository implements VisitRepository {
       shopName: shopName,
       outcome: outcome,
       note: note,
+      photoPath: photoPath,
     );
     await _store.saveVisit(visit);
     return visit;

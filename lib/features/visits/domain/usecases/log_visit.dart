@@ -13,11 +13,13 @@ final class LogVisit {
     required String shopName,
     required String outcome,
     String? note,
+    String? photoPath,
   }) async {
     final saved = await _repository.logVisit(
       shopName: shopName,
       outcome: outcome,
       note: note,
+      photoPath: photoPath,
     );
     unawaited(_syncSavedVisit(saved.id));
     return saved;

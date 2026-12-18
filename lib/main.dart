@@ -15,6 +15,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'ShopLog',
       theme: ShopLogTheme.light,
       darkTheme: ShopLogTheme.dark,
