@@ -11,6 +11,7 @@ import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
 import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
+import 'package:shop_log/features/visits/domain/usecases/retry_visit_sync.dart';
 
 class _Repository extends Mock implements VisitRepository {}
 
@@ -33,6 +34,9 @@ void main() {
         RepositoryProvider<LogVisit>.value(value: LogVisit(repository)),
         RepositoryProvider<GetTodayVisits>.value(
           value: GetTodayVisits(repository, now: () => today),
+        ),
+        RepositoryProvider<RetryVisitSync>.value(
+          value: RetryVisitSync(repository),
         ),
       ],
       child: MaterialApp(theme: ShopLogTheme.light, routes: AppRouter.routes),
@@ -167,5 +171,37 @@ void main() {
 
     expect(find.text('Synced'), findsOneWidget);
     expect(find.text('Pending'), findsNothing);
+  });
+
+  testWidgets('offers retry for stored unsynced visits and updates on sync', (
+    tester,
+  ) async {
+    final failedVisit = Visit(
+      id: 'visit-1',
+      createdAt: today,
+      shopName: 'Corner Store',
+      outcome: 'Restocked',
+      syncStatus: VisitSyncStatus.failed,
+    );
+    when(() => repository.readVisits()).thenAnswer((_) async => [failedVisit]);
+    when(() => repository.retryUnsyncedVisits()).thenAnswer((_) async {
+      when(() => repository.readVisits()).thenAnswer(
+        (_) async => [failedVisit.withSyncStatus(VisitSyncStatus.synced)],
+      );
+      changes.add(null);
+    });
+
+    await pumpTodayPage(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sync failed'), findsOneWidget);
+    expect(find.text('Retry sync'), findsOneWidget);
+
+    await tester.tap(find.text('Retry sync'));
+    await tester.pumpAndSettle();
+
+    verify(() => repository.retryUnsyncedVisits()).called(1);
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Retry sync'), findsNothing);
   });
 }

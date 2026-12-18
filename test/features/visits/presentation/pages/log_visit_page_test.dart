@@ -9,6 +9,7 @@ import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
 import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
+import 'package:shop_log/features/visits/domain/usecases/retry_visit_sync.dart';
 
 class _Repository extends Mock implements VisitRepository {}
 
@@ -25,6 +26,7 @@ void main() {
         providers: [
           RepositoryProvider<LogVisit>.value(value: LogVisit(repo)),
           RepositoryProvider<GetTodayVisits>.value(value: GetTodayVisits(repo)),
+          RepositoryProvider<RetryVisitSync>.value(value: RetryVisitSync(repo)),
         ],
         child: MaterialApp(routes: AppRouter.routes),
       ),

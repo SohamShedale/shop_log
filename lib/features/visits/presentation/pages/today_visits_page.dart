@@ -14,7 +14,27 @@ class TodayVisitsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text("Today's visits")),
+    appBar: AppBar(
+      title: const Text("Today's visits"),
+      actions: [
+        BlocBuilder<TodayVisitsBloc, TodayVisitsState>(
+          builder: (context, state) {
+            if (state is! TodayVisitsData || !state.hasUnsynced) {
+              return const SizedBox.shrink();
+            }
+            return TextButton.icon(
+              onPressed: state.retrying
+                  ? null
+                  : () => context.read<TodayVisitsBloc>().add(
+                      const TodayVisitsRetryRequested(),
+                    ),
+              icon: const Icon(Icons.sync),
+              label: Text(state.retrying ? 'Retrying…' : 'Retry sync'),
+            );
+          },
+        ),
+      ],
+    ),
     body: SafeArea(
       child: BlocBuilder<TodayVisitsBloc, TodayVisitsState>(
         builder: (context, state) => switch (state) {
