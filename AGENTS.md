@@ -31,7 +31,7 @@ ShopLog is a Flutter mobile app for field agents visiting small shops. It should
 - Define route names in `lib/app/routing/app_route_names.dart` and register their page builders in `app_router.dart`. Navigate through `AppRouter.push(context, AppRouteNames.logVisit)` and return through `AppRouter.pop(context)`. Keep feature pages under `lib/features/visits/presentation/pages/`.
 - Reuse the system light and dark themes, component styles, and tokens in `lib/core/theme/`.
 - Use `assets/shoplog_icon.png` as the source for mobile launcher icons.
-- Use the declared `flutter_bloc` and `shared_preferences` packages for visit implementation. The visit form submits validated inputs through its route-scoped VisitFormBloc. List UI wiring is pending. Use `flutter_test`, `bloc_test`, and `mocktail` for the planned sync and retry coverage.
+- Use the declared `flutter_bloc` and `shared_preferences` packages for visit implementation. The visit form submits validated inputs through its route-scoped VisitFormBloc. Today's list renders saved visits, empty, and error states from TodayVisitsBloc; sync status indicators, post-save refresh, and retry wiring are pending. Use `flutter_test`, `bloc_test`, and `mocktail` for the planned sync and retry coverage.
 - Preserve the two-screen, offline-first workflow and prioritize saving a visit locally before attempting sync.
 - Keep presentation, domain, and data responsibilities separate. Do not access SharedPreferences from a widget or BLoC.
 - Do not introduce a real backend, authentication, analytics, or extra product scope without an explicit requirement.
