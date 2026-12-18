@@ -7,17 +7,24 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/app/routing/app_router.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
+import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
 import 'package:shop_log/features/visits/domain/usecases/log_visit.dart';
 
 class _Repository extends Mock implements VisitRepository {}
 
 void main() {
   late _Repository repo;
-  setUp(() => repo = _Repository());
+  setUp(() {
+    repo = _Repository();
+    when(() => repo.readVisits()).thenAnswer((_) async => []);
+  });
   Future<void> openForm(WidgetTester tester) async {
     await tester.pumpWidget(
-      RepositoryProvider.value(
-        value: LogVisit(repo),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<LogVisit>.value(value: LogVisit(repo)),
+          RepositoryProvider<GetTodayVisits>.value(value: GetTodayVisits(repo)),
+        ],
         child: MaterialApp(routes: AppRouter.routes),
       ),
     );
