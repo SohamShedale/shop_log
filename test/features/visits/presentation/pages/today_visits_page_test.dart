@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/app/routing/app_router.dart';
+import 'package:shop_log/core/theme/shop_log_theme.dart';
+import 'package:shop_log/core/theme/tokens/app_colors.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/domain/repositories/visit_repository.dart';
 import 'package:shop_log/features/visits/domain/usecases/get_today_visits.dart';
@@ -28,7 +30,7 @@ void main() {
           value: GetTodayVisits(repository, now: () => today),
         ),
       ],
-      child: MaterialApp(routes: AppRouter.routes),
+      child: MaterialApp(theme: ShopLogTheme.light, routes: AppRouter.routes),
     ),
   );
 
@@ -71,5 +73,46 @@ void main() {
     expect(find.text('Corner Store'), findsOneWidget);
     expect(find.text('Restocked'), findsOneWidget);
     expect(find.text('Left two cases'), findsOneWidget);
+  });
+
+  testWidgets('displays labeled sync indicator with theme status colors', (
+    tester,
+  ) async {
+    when(() => repository.readVisits()).thenAnswer(
+      (_) async => [
+        Visit(
+          id: 'visit-1',
+          createdAt: today,
+          shopName: 'Pending Shop',
+          outcome: 'Visited',
+          syncStatus: VisitSyncStatus.pending,
+        ),
+        Visit(
+          id: 'visit-2',
+          createdAt: today,
+          shopName: 'Synced Shop',
+          outcome: 'Visited',
+          syncStatus: VisitSyncStatus.synced,
+        ),
+        Visit(
+          id: 'visit-3',
+          createdAt: today,
+          shopName: 'Failed Shop',
+          outcome: 'Visited',
+          syncStatus: VisitSyncStatus.failed,
+        ),
+      ],
+    );
+
+    await pumpTodayPage(tester);
+    await tester.pumpAndSettle();
+
+    final colors = ShopLogTheme.light.colorScheme;
+    expect(tester.widget<Text>(find.text('Pending')).style?.color, colors.pending);
+    expect(tester.widget<Text>(find.text('Synced')).style?.color, colors.synced);
+    expect(
+      tester.widget<Text>(find.text('Sync failed')).style?.color,
+      colors.syncFailed,
+    );
   });
 }

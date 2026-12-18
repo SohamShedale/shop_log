@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:shop_log/app/routing/app_route_names.dart';
 import 'package:shop_log/app/routing/app_router.dart';
+import 'package:shop_log/core/theme/tokens/app_colors.dart';
+import 'package:shop_log/core/theme/tokens/app_radius.dart';
 import 'package:shop_log/core/theme/tokens/app_spacing.dart';
 import 'package:shop_log/features/visits/domain/entities/visit.dart';
 import 'package:shop_log/features/visits/presentation/bloc/today_visits_bloc.dart';
@@ -118,13 +120,71 @@ class _VisitCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(visit.shopName, style: textTheme.titleMedium),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(visit.shopName, style: textTheme.titleMedium),
+                ),
+                const SizedBox(width: AppSpacing.gapSmall),
+                _SyncStatusBadge(status: visit.syncStatus),
+              ],
+            ),
             const SizedBox(height: AppSpacing.gapSmall / 2),
             Text(visit.outcome, style: textTheme.bodyMedium),
             if (note != null && note.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.gapSmall),
               Text(note, style: textTheme.bodySmall),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SyncStatusBadge extends StatelessWidget {
+  const _SyncStatusBadge({required this.status});
+
+  final VisitSyncStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final (label, icon, color) = switch (status) {
+      VisitSyncStatus.pending => ('Pending', Icons.schedule, colors.pending),
+      VisitSyncStatus.synced => (
+        'Synced',
+        Icons.check_circle_outline,
+        colors.synced,
+      ),
+      VisitSyncStatus.failed => (
+        'Sync failed',
+        Icons.error_outline,
+        colors.syncFailed,
+      ),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        border: Border.all(color: color),
+        borderRadius: AppRadius.corner,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.gapSmall,
+          vertical: AppSpacing.gapSmall / 2,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: AppSpacing.gapSmall / 2),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(color: color),
+            ),
           ],
         ),
       ),
