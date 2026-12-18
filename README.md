@@ -13,7 +13,7 @@ Stretch goals include a shop-front photo, a sync and retry test, and a short scr
 
 ## Architecture
 
-The planned app structure uses clean architecture organized by feature, BLoC for presentation state, and SharedPreferences for local persistence. See [ARCHITECTURE.md](ARCHITECTURE.md) for the layer boundaries, data flow, and proposed folder layout.
+The app uses clean architecture organized by feature, BLoC for presentation state, and SharedPreferences for local persistence. See [ARCHITECTURE.md](ARCHITECTURE.md) for the layer boundaries, data flow, and folder layout.
 
 ## Development
 
@@ -26,7 +26,7 @@ flutter pub get
 flutter run
 ```
 
-Run the navigation smoke test with `flutter test`. The project includes `flutter_bloc` for state management, `shared_preferences` for local storage, and `bloc_test` and `mocktail` for future sync and retry tests.
+Run the unit, BLoC, and widget tests with `flutter test`. The project uses `flutter_bloc` for state management, `shared_preferences` for local storage, and `bloc_test` and `mocktail` in the test suite (with an additional stretch-goal repository sync/retry test planned).
 
 To update the mobile launcher icons, replace `assets/shoplog_icon.png` and run `dart run flutter_launcher_icons`.
 
