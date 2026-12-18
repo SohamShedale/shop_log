@@ -17,7 +17,7 @@ The planned app structure uses clean architecture organized by feature, BLoC for
 
 ## Development
 
-The app currently opens today's visits—showing a loading indicator, an empty or error state, or today's saved visits with labeled sync status indicators—and can navigate to the visit form screen. The form accepts a shop name, a written outcome, and an optional note. Saving a visit returns to today’s screen after the local write succeeds, and the list refreshes after saving and when stored sync statuses update. If saving fails, the form keeps the entered details for retry. Retry actions for unsynced visits on the list are planned. The app follows the system light or dark theme and uses the ShopLog launcher icon on Android and iOS.
+The app currently opens today's visits—showing a loading indicator, an empty or error state, or today's saved visits with labeled sync status indicators—and can navigate to the visit form screen. The form accepts a shop name, a written outcome, and an optional note. Saving a visit returns to today’s screen after the local write succeeds, and the list refreshes after saving and when stored sync statuses update. When any saved visit for today is pending or failed (including after reopening the app), a `Retry sync` action lets the user retry unsynced visits through the sync stub. If saving fails, the form keeps the entered details for retry. The app follows the system light or dark theme and uses the ShopLog launcher icon on Android and iOS.
 
 Run the app with the Flutter SDK:
 
