@@ -156,8 +156,7 @@ void main() {
     await tester.enterText(fields.at(0), 'Fresh Market');
     await tester.enterText(fields.at(1), 'Delivered');
     when(() => repository.readVisits()).thenAnswer((_) async => [savedVisit]);
-    await tester.ensureVisible(find.text('Save visit'));
-    await tester.tap(find.text('Save visit'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(find.text('Fresh Market'), findsOneWidget);
@@ -222,5 +221,49 @@ void main() {
 
     expect(find.text('Corner Store'), findsOneWidget);
     expect(find.text('Photo unavailable'), findsOneWidget);
+  });
+
+  testWidgets('filters visits by sync status and opens visit detail sheet', (
+    tester,
+  ) async {
+    when(() => repository.readVisits()).thenAnswer(
+      (_) async => [
+        Visit(
+          id: 'v1',
+          createdAt: today,
+          shopName: 'Alpha Mart',
+          outcome: 'Delivered',
+          syncStatus: VisitSyncStatus.synced,
+        ),
+        Visit(
+          id: 'v2',
+          createdAt: today,
+          shopName: 'Beta Shop',
+          outcome: 'Closed',
+          note: 'Try tomorrow morning',
+          syncStatus: VisitSyncStatus.failed,
+        ),
+      ],
+    );
+
+    await pumpTodayPage(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alpha Mart'), findsOneWidget);
+    expect(find.text('Beta Shop'), findsOneWidget);
+
+    await tester.tap(find.text('Synced (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Mart'), findsOneWidget);
+    expect(find.text('Beta Shop'), findsNothing);
+
+    await tester.tap(find.text('Needs sync (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha Mart'), findsNothing);
+    expect(find.text('Beta Shop'), findsOneWidget);
+
+    await tester.tap(find.text('Beta Shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry sync now'), findsOneWidget);
   });
 }

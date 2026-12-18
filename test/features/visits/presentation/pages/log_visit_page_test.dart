@@ -19,12 +19,17 @@ class _PhotoCapturer extends Mock implements VisitPhotoCapturer {}
 void main() {
   late _Repository repo;
   late _PhotoCapturer photoCapturer;
+  setUpAll(() {
+    registerFallbackValue(VisitPhotoSource.camera);
+  });
   setUp(() {
     repo = _Repository();
     photoCapturer = _PhotoCapturer();
     when(() => repo.readVisits()).thenAnswer((_) async => []);
     when(() => repo.visitChanges).thenAnswer((_) => const Stream.empty());
-    when(() => photoCapturer.capturePhoto()).thenAnswer((_) async => null);
+    when(
+      () => photoCapturer.capturePhoto(source: any(named: 'source')),
+    ).thenAnswer((_) async => null);
   });
   Future<void> openForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -79,11 +84,10 @@ void main() {
       await tester.enterText(fields.at(0), ' Market ');
       await tester.enterText(fields.at(1), 'Open');
       await tester.enterText(fields.at(2), 'Restocked');
-      await tester.ensureVisible(find.text('Save visit'));
-      await tester.tap(find.text('Save visit'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        tester.widget<TextButton>(find.byType(TextButton)).onPressed,
         isNull,
       );
       write.completeError(StateError('disk full'));
@@ -91,15 +95,14 @@ void main() {
       expect(find.text('Restocked'), findsOneWidget);
       expect(find.textContaining('Couldn’t save'), findsOneWidget);
       when(save).thenAnswer((_) async => visit);
-      await tester.ensureVisible(find.text('Save visit'));
-      await tester.tap(find.text('Save visit'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text("Today's visits"), findsOneWidget);
       verify(save).called(2);
     },
   );
 
-  testWidgets('attaches shop photo preview and passes path when saving', (
+  testWidgets('attaches shop photo from camera or gallery and passes path', (
     tester,
   ) async {
     const capturedPath = '/tmp/nonexistent_shop_front.jpg';
@@ -111,7 +114,7 @@ void main() {
       photoPath: capturedPath,
     );
     when(
-      () => photoCapturer.capturePhoto(),
+      () => photoCapturer.capturePhoto(source: VisitPhotoSource.gallery),
     ).thenAnswer((_) async => capturedPath);
     when(
       () => repo.logVisit(
@@ -124,7 +127,14 @@ void main() {
     when(() => repo.syncVisit('2')).thenAnswer((_) async {});
 
     await openForm(tester);
+    await tester.ensureVisible(find.text('Attach shop photo'));
     await tester.tap(find.text('Attach shop photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Take photo'), findsOneWidget);
+    expect(find.text('Choose from gallery'), findsOneWidget);
+
+    await tester.tap(find.text('Choose from gallery'));
     await tester.pumpAndSettle();
 
     expect(find.text('Retake shop photo'), findsOneWidget);
@@ -133,8 +143,7 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Market');
     await tester.enterText(fields.at(1), 'Open');
-    await tester.ensureVisible(find.text('Save visit'));
-    await tester.tap(find.text('Save visit'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     verify(
@@ -145,5 +154,37 @@ void main() {
         photoPath: capturedPath,
       ),
     ).called(1);
+  });
+
+  testWidgets('quick-pick outcome chip fills the outcome field', (
+    tester,
+  ) async {
+    await openForm(tester);
+    await tester.tap(find.text('Order placed'));
+    await tester.pumpAndSettle();
+
+    final outcomeField = tester.widget<TextFormField>(
+      find.byType(TextFormField).at(1),
+    );
+    expect(outcomeField.controller?.text, 'Order placed');
+  });
+
+  testWidgets('shows discard dialog on back and keeps editing when cancelled', (
+    tester,
+  ) async {
+    await openForm(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard visit?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log a visit'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text("Today's visits"), findsOneWidget);
   });
 }

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shop_log/core/permissions/permission_service.dart';
 import 'package:shop_log/features/visits/data/datasources/local_visit_photo_capturer.dart';
+import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';
 
 class _PermissionService extends Mock implements PermissionService {}
 
@@ -28,7 +29,7 @@ void main() {
     var pickerCalled = false;
     final capturer = LocalVisitPhotoCapturer(
       permissions,
-      pickPhoto: () async {
+      pickPhoto: (_) async {
         pickerCalled = true;
         return null;
       },
@@ -43,7 +44,7 @@ void main() {
     when(() => permissions.requestCameraAccess()).thenAnswer((_) async => true);
     final capturer = LocalVisitPhotoCapturer(
       permissions,
-      pickPhoto: () async => null,
+      pickPhoto: (_) async => null,
       directoryProvider: () async => tempDir,
     );
 
@@ -57,7 +58,7 @@ void main() {
 
     final capturer = LocalVisitPhotoCapturer(
       permissions,
-      pickPhoto: () async => XFile(source.path),
+      pickPhoto: (_) async => XFile(source.path),
       directoryProvider: () async => tempDir,
     );
 
@@ -67,4 +68,30 @@ void main() {
     expect(savedPath, endsWith('.jpg'));
     expect(await File(savedPath!).readAsBytes(), [1, 2, 3, 4]);
   });
+
+  test(
+    'picks photo from gallery without requesting camera permission',
+    () async {
+      final source = File('${tempDir.path}/gallery_pick.png');
+      await source.writeAsBytes([5, 6, 7]);
+      VisitPhotoSource? capturedSource;
+
+      final capturer = LocalVisitPhotoCapturer(
+        permissions,
+        pickPhoto: (photoSource) async {
+          capturedSource = photoSource;
+          return XFile(source.path);
+        },
+        directoryProvider: () async => tempDir,
+      );
+
+      final savedPath = await capturer.capturePhoto(
+        source: VisitPhotoSource.gallery,
+      );
+      expect(capturedSource, VisitPhotoSource.gallery);
+      expect(savedPath, endsWith('.png'));
+      expect(await File(savedPath!).readAsBytes(), [5, 6, 7]);
+      verifyNever(() => permissions.requestCameraAccess());
+    },
+  );
 }

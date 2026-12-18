@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shop_log/core/permissions/permission_service.dart';
 import 'package:shop_log/features/visits/domain/services/visit_photo_capturer.dart';
 
-typedef PhotoPicker = Future<XFile?> Function();
+typedef PhotoPicker = Future<XFile?> Function(VisitPhotoSource source);
 typedef DirectoryProvider = Future<Directory> Function();
 
 final class LocalVisitPhotoCapturer implements VisitPhotoCapturer {
@@ -23,15 +23,25 @@ final class LocalVisitPhotoCapturer implements VisitPhotoCapturer {
   final DirectoryProvider _directoryProvider;
   final Random _random = Random.secure();
 
-  static Future<XFile?> _defaultPickPhoto() =>
-      ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 85);
+  static Future<XFile?> _defaultPickPhoto(VisitPhotoSource source) =>
+      ImagePicker().pickImage(
+        source: switch (source) {
+          VisitPhotoSource.camera => ImageSource.camera,
+          VisitPhotoSource.gallery => ImageSource.gallery,
+        },
+        imageQuality: 85,
+      );
 
   @override
-  Future<String?> capturePhoto() async {
-    final granted = await _permissions.requestCameraAccess();
-    if (!granted) return null;
+  Future<String?> capturePhoto({
+    VisitPhotoSource source = VisitPhotoSource.camera,
+  }) async {
+    if (source == VisitPhotoSource.camera) {
+      final granted = await _permissions.requestCameraAccess();
+      if (!granted) return null;
+    }
 
-    final picked = await _pickPhoto();
+    final picked = await _pickPhoto(source);
     if (picked == null) return null;
 
     final root = await _directoryProvider();

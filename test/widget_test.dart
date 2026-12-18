@@ -37,6 +37,9 @@ void main() {
     expect(find.text('Log a visit'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(find.text('Discard visit?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
     expect(find.text("Today's visits"), findsOneWidget);
   });
 }
