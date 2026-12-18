@@ -17,7 +17,7 @@ The planned app structure uses clean architecture organized by feature, BLoC for
 
 ## Development
 
-The app currently opens today's visits and can navigate to the visit form screen. Both screens are placeholders. Visit capture, persistence, and sync are planned. The app follows the system light or dark theme and uses the ShopLog launcher icon on Android and iOS.
+The app currently opens today's visits and can navigate to the visit form screen. The form accepts a shop name, a written outcome, and an optional note. Connecting the form to the local save workflow and displaying saved visits on the list are the next UI steps. The app follows the system light or dark theme and uses the ShopLog launcher icon on Android and iOS.
 
 Run the app with the Flutter SDK:
 
